@@ -1,0 +1,15 @@
+# riga che permette di installare torch nella versione per CPU (più leggera)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+transformers
+fastapi
+uvicorn
+pydantic
+requests
+httpx
+datasets
+pandas
+scikit-learn
+pytest
+mlflow
+ruff
