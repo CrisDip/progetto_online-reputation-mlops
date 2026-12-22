@@ -2,7 +2,7 @@ import os
 from datasets import load_dataset
 
 RANDOM_SEED = 42
-N_SAMPLES = 50
+N_SAMPLES = 2000
 
 dataset = load_dataset("cardiffnlp/tweet_eval", "sentiment", split="test")
 
