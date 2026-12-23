@@ -51,4 +51,24 @@ jobs:
         run: |
           pytest -v
 
-          
+  build:
+    runs-on: ubuntu-latest
+    # Parte solo se il job di test è andato a buon fine
+    needs: test
+
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v6
+
+      - name: Prepara Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Costruisci l'immagine Docker
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false # Da aggiungere successivamente
+          tags: sentiment-api:ci
+          # Cache dei layer salvata nella cache di GitHub Actions
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
