@@ -38,10 +38,14 @@ def test_preprocess_link():
     assert preprocess("Check this out: https://example.com/example") == "Check this out: http"
 
 def test_preprocess_combined():
-    assert preprocess("Hello @john_mac, check this out: https://example.com/example") == "Hello @user, check this out: http"
+    text = "Hello @john_mac, check this out: https://example.com/example"
+    expected = "Hello @user, check this out: http"
+    assert preprocess(text) == expected
 
 def test_preprocess_no_change():
-    assert preprocess("This is a normal sentence, nothing to do.") == "This is a normal sentence, nothing to do."
+    text = "This is a normal sentence, nothing to do."
+    expected = "This is a normal sentence, nothing to do."
+    assert preprocess(text) == expected
 
 def test_predict_with_preprocess():
     text = "This @brand is the worst service ever: http://brand.com"
@@ -68,4 +72,3 @@ def test_model_accuracy_on_fixed_examples():
     print(f"Accuracy sul campione fisso: {accuracy:.3f}")
     assert accuracy >= MIN_ACCURACY, f"Accuracy troppo bassa: {accuracy:.3f}, soglia minima: {MIN_ACCURACY}"
 
-    

@@ -4,15 +4,16 @@ from pydantic import BaseModel
 from transformers import pipeline
 
 MODEL_NAME = "cardiffnlp/twitter-roberta-base-sentiment-latest"
-MODEL_REVISION = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7" # Versione esatta del modello su HuggingFace che stiamo usando qui
+# Versione esatta del modello su HuggingFace che stiamo usando qui
+MODEL_REVISION = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7"
 MAX_TEXT_CHARS = 1000 # Lunghezza massima del testo accettato in caratteri
 
 app = FastAPI()
 
 # Carichiamo il modello una sola volta all'avvio dell'applicazione
-sentiment_model = pipeline("sentiment-analysis", 
+sentiment_model = pipeline("sentiment-analysis",
                             model=MODEL_NAME,
-                            revision=MODEL_REVISION, 
+                            revision=MODEL_REVISION,
                             top_k=None)
 
 class TextData(BaseModel):
@@ -36,7 +37,7 @@ def predict(data: TextData):
         raise HTTPException(status_code=400, detail="Il testo non può essere vuoto")
 
     if len(data.text) > MAX_TEXT_CHARS:
-        raise HTTPException(status_code=400, 
+        raise HTTPException(status_code=400,
                             detail=f"Il testo non può superare {MAX_TEXT_CHARS} caratteri")
 
     text = preprocess(data.text)
