@@ -5,6 +5,7 @@ from transformers import pipeline
 
 MODEL_NAME = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 MODEL_REVISION = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7" # Versione esatta del modello su HuggingFace che stiamo usando qui
+MAX_TEXT_CHARS = 1000 # Lunghezza massima del testo accettato in caratteri
 
 app = FastAPI()
 
@@ -34,9 +35,13 @@ def predict(data: TextData):
     if data.text.strip() == "":
         raise HTTPException(status_code=400, detail="Il testo non può essere vuoto")
 
+    if len(data.text) > MAX_TEXT_CHARS:
+        raise HTTPException(status_code=400, 
+                            detail=f"Il testo non può superare {MAX_TEXT_CHARS} caratteri")
+
     text = preprocess(data.text)
 
-    results = sentiment_model([text], truncation=True, max_length=512)[0] # Il modello accetta massimo 512 token
+    results = sentiment_model([text], truncation=True, max_length=512)[0]
 
     # La predizione del modello torna le 3 classi con rispettiva probabilità
     probabilities = {}
