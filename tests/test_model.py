@@ -19,7 +19,7 @@ def test_clearly_negative():
     response = client.post("/predict", json={"text": "This is terrible, the worst experience I've ever had!"})
     assert response.status_code == 200
     data = response.json()
-    assert data["label"] == "positive"
+    assert data["label"] == "negative"
 
 
 def test_same_input_same_output():
