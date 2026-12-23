@@ -49,6 +49,7 @@ mlflow.set_experiment("sentiment-analysis")
 
 with mlflow.start_run(run_name="api-evaluation"):
     mlflow.log_param("model_name", health["model"])
+    mlflow.log_param("model_revision", health["revision"])
     mlflow.log_param("dataset", "tweet_eval/sentiment")
     mlflow.log_param("n_samples", N_SAMPLES)
     mlflow.log_metric("accuracy", accuracy)

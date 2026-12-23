@@ -4,11 +4,15 @@ from pydantic import BaseModel
 from transformers import pipeline
 
 MODEL_NAME = "cardiffnlp/twitter-roberta-base-sentiment-latest"
+MODEL_REVISION = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7" # Versione esatta del modello su HuggingFace che stiamo usando qui
 
 app = FastAPI()
 
 # Carichiamo il modello una sola volta all'avvio dell'applicazione
-sentiment_model = pipeline("sentiment-analysis", model=MODEL_NAME, top_k=None)
+sentiment_model = pipeline("sentiment-analysis", 
+                            model=MODEL_NAME,
+                            revision=MODEL_REVISION, 
+                            top_k=None)
 
 class TextData(BaseModel):
     text: str
@@ -22,7 +26,7 @@ def preprocess(text):
 # Definiamo l'endpoint per l'health check
 @app.get("/health")
 def health():
-    return {"status": "ok", "model": MODEL_NAME} # Server partito e modello caricato
+    return {"status": "ok", "model": MODEL_NAME, "revision": MODEL_REVISION} # Server partito e modello caricato
 
 # Definiamo l'endpoint per l'uso del modello in predizione
 @app.post("/predict")
