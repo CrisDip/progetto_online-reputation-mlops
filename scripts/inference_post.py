@@ -5,7 +5,7 @@ from sklearn.metrics import accuracy_score, f1_score
 
 BASE_URL = "http://127.0.0.1:8000"
 N_SAMPLES = 400
-RANDOM_SEED = None # Prendiamo esempi diversi ad ogni esecuzione
+RANDOM_SEED = None  # Prendiamo esempi diversi ad ogni esecuzione
 
 # Controllo che il servizio sia attivo
 response = requests.get(f"{BASE_URL}/health")
