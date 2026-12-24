@@ -1,0 +1,17 @@
+# Dipendenze del servizio
+-r requirements.txt
+
+# Tracciamento e registrazione del modello (versioni generate da mlflow)
+mlflow==3.19.0
+dill==0.4.1
+scipy==1.18.1
+torchvision==0.29.2+cpu
+
+# Script, dati e test
+requests
+httpx
+datasets
+pandas
+scikit-learn
+pytest
+ruff

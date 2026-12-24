@@ -1,25 +1,12 @@
 # riga che permette di installare torch nella versione per CPU (più leggera)
 --extra-index-url https://download.pytorch.org/whl/cpu
 
-# --- Modello: versioni generate da mlflow (mlflow_requirements/requirements.txt) ---
-mlflow==3.19.0
-dill==0.4.1
-numpy==2.5.5
-scipy==1.18.1
+# Modello: versioni generate da mlflow
 torch==2.16.0+cpu
-torchvision==0.29.2+cpu
 transformers==5.27.1
+numpy==2.5.5
 
-# --- Servizio API ---
-fastapi
-uvicorn
-pydantic
-
-# --- Script, dati e test ---
-requests
-httpx
-datasets
-pandas
-scikit-learn
-pytest
-ruff
+# Servizio API 
+fastapi==0.168.4
+pydantic==2.14.4
+uvicorn==0.58.0

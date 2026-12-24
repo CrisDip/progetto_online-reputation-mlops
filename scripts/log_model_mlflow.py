@@ -5,8 +5,9 @@ import os
 import shutil
 
 MODEL_NAME = "cardiffnlp/twitter-roberta-base-sentiment-latest"
+MODEL_REVISION = "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7"
 
-model = pipeline("sentiment-analysis", model=MODEL_NAME)
+model = pipeline("sentiment-analysis", model=MODEL_NAME, revision=MODEL_REVISION)
 
 mlflow.set_experiment("sentiment-analysis")
 

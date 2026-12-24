@@ -5,7 +5,7 @@ from sklearn.metrics import accuracy_score, f1_score
 
 BASE_URL = "http://127.0.0.1:8000"
 N_SAMPLES = 400
-RANDOM_SEED = None # Prendiamo esempi diversi ad ogni esecuzione
+RANDOM_SEED = None  # Prendiamo esempi diversi ad ogni esecuzione
 
 # Controllo che il servizio sia attivo
 response = requests.get(f"{BASE_URL}/health")
@@ -49,6 +49,7 @@ mlflow.set_experiment("sentiment-analysis")
 
 with mlflow.start_run(run_name="api-evaluation"):
     mlflow.log_param("model_name", health["model"])
+    mlflow.log_param("model_revision", health["revision"])
     mlflow.log_param("dataset", "tweet_eval/sentiment")
     mlflow.log_param("n_samples", N_SAMPLES)
     mlflow.log_metric("accuracy", accuracy)
