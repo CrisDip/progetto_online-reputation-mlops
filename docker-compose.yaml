@@ -16,5 +16,23 @@ services:
     depends_on:
       - api
 
+  grafana:
+    image: grafana/grafana:13.3.2
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      # La password viene letta dal file .env
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Imposta GRAFANA_ADMIN_PASSWORD nel file .env}
+    volumes:
+      # Configurazione della sorgente dati, in sola lettura
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      # Volume con nome: utenti e impostazioni sopravvivono al riavvio
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   prometheus_data:
+  grafana_data:
