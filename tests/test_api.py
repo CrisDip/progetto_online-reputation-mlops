@@ -50,3 +50,12 @@ def test_text_too_long():
 def test_wrong_type():
     response = client.post("/predict", json={"text": 123})
     assert response.status_code == 422  # Testiamo che lo schema di validazione di FastAPI funzioni correttamente
+
+
+def test_metrics_endpoint():
+    client.post("/predict", json={"text": "I love this product!"})  # Effettuiamo una richiesta per generare metriche
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "sentiment_requests_total" in response.text
+    assert "sentiment_predictions_total" in response.text
+    assert "sentiment_text_length" in response.text
