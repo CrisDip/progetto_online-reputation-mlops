@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "Sentiment API"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      # Grafana legge il file .json che trova in questa cartella per costruire la dashboard
+      path: /etc/grafana/provisioning/dashboards
