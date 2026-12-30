@@ -1,6 +1,6 @@
 from datetime import datetime
 from airflow.decorators import task
-from airflow.model.dag import DAG
+from airflow import DAG
 from airflow.operators.empty import EmptyOperator
 
 ACCURACY_TRESHOLD = 0.65  # Soglia minima di accuracy sotto la quale il modello va riaddestrato
@@ -24,14 +24,14 @@ with DAG(
     @task()
     def gather_data():
         print("Raccolta di un nuovo lotto di testi")
-        return {"path": "path/to/lotto.csv", "n_righe": 200}
+        return {"path": "path/to/lotto.csv", "n_raws": 200}
 
     gather_data_task = gather_data()
 
     @task()
     def model_evaluation(lotto):
-        print(f"Valutazione del modello sul lotto {lotto['percorso']}")
-        return {"accuracy": 0.72, "f1": 0.73, "n": lotto["n_righe"]}
+        print(f"Valutazione del modello sul lotto {lotto['path']}")
+        return {"accuracy": 0.72, "f1": 0.73, "n": lotto["n_raws"]}
 
     model_evaluation_task = model_evaluation(gather_data_task)
 
@@ -39,22 +39,22 @@ with DAG(
     def quality_check(metrics):
         print(f"Accuracy misurata: {metrics['accuracy']}")
         if metrics["accuracy"] < ACCURACY_TRESHOLD:
-            return "riaddestramento"
+            return "retrain_model"
         else:
-            return "nessun_riaddestramento"
+            return "no_retrain"
 
     quality_check_task = quality_check(model_evaluation_task)
 
     @task()
     def retrain_model(metrics):
-        print(f"Accuracy sotto la soglia ({ACCURACY_TRESHOLD}), riaddestramento del modello")
+        print(f"Accuracy {metrics['accuracy']} sotto la soglia {ACCURACY_TRESHOLD}, riaddestramento del modello")
         return "new_model_ID"
 
     retrain_model_task = retrain_model(model_evaluation_task)
 
     @task()
     def no_retrain(metrics):
-        print(f"Accuracy sopra la soglia ({ACCURACY_TRESHOLD}), nessun riaddestramento necessario")
+        print(f"Accuracy {metrics['accuracy']} sopra la soglia {ACCURACY_TRESHOLD}, nessun riaddestramento necessario")
         return "model_ID"
 
     no_retrain_task = no_retrain(model_evaluation_task)
