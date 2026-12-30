@@ -2,8 +2,20 @@ from datetime import datetime
 from airflow.decorators import task
 from airflow import DAG
 from airflow.operators.empty import EmptyOperator
+import os
+import pandas as pd
+import requests
 
 ACCURACY_TRESHOLD = 0.65  # Soglia minima di accuracy sotto la quale il modello va riaddestrato
+
+API_URL = os.environ.get("API_URL", "http://api:8000")  # URL del servizio API per i task di Airflow
+
+# Definiamo i percorsi dentro il container di Airflow
+AIRFLOW_HOME = os.environ.get("AIRFLOW_HOME", "/opt/airflow")
+DATASET = f"{AIRFLOW_HOME}/data/text_samples.csv"
+BATCH_DIR = f"{AIRFLOW_HOME}/batches"
+
+N_TEXT_BATCH = 200  # Numero di testi da raccogliere per ogni batch
 
 with DAG(
     dag_id="sentiment_monitoring",
@@ -16,22 +28,38 @@ with DAG(
 
     @task()
     def service_check():
-        print("Controllo che l'API sia up & running")
-        return "ok"
+        response = requests.get(f"{API_URL}/health", timeout=10)
+        response.raise_for_status()  # Solleva un'eccezione se la risposta non è 200 OK
+        state = response.json()
+        print(f"Servizio attivo: {state}")
+        return state
+        # print("Controllo che l'API sia up & running")
+        # return "ok"
 
     service_check_task = service_check()
 
     @task()
     def gather_data():
-        print("Raccolta di un nuovo lotto di testi")
-        return {"path": "path/to/lotto.csv", "n_raws": 200}
+        # Estraiamo un batch dal dtaset di testi
+        df = pd.read_csv(DATASET)
+        batch = df.sample(n=N_TEXT_BATCH)
+
+        os.makedevirs(BATCH_DIR, exist_ok=True)
+        current_time = datetime.now().strftime("%Y%m%d_%H%M%S")
+        batch_path = os.path.join(BATCH_DIR, f"batch_{current_time}.csv")
+        batch.to_csv(batch_path, index=False)
+
+        print(f"Batch di testi raccolto e salvato in {batch_path}")
+        return {"path": batch_path, "n_raws": len(batch)}  # Passiamo il percorso del file
+        # print("Raccolta di un nuovo lotto di testi")
+        # return {"path": "path/to/lotto.csv", "n_raws": 200}
 
     gather_data_task = gather_data()
 
     @task()
-    def model_evaluation(lotto):
-        print(f"Valutazione del modello sul lotto {lotto['path']}")
-        return {"accuracy": 0.72, "f1": 0.73, "n": lotto["n_raws"]}
+    def model_evaluation(batch):
+        print(f"Valutazione del modello sul lotto {batch['path']}")
+        return {"accuracy": 0.72, "f1": 0.73, "n": batch["n_raws"]}
 
     model_evaluation_task = model_evaluation(gather_data_task)
 
