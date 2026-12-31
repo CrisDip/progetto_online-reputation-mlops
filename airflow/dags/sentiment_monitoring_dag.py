@@ -44,7 +44,7 @@ with DAG(
         df = pd.read_csv(DATASET)
         batch = df.sample(n=N_TEXT_BATCH)
 
-        os.makedevirs(BATCH_DIR, exist_ok=True)
+        os.makedirs(BATCH_DIR, exist_ok=True)
         current_time = datetime.now().strftime("%Y%m%d_%H%M%S")
         batch_path = os.path.join(BATCH_DIR, f"batch_{current_time}.csv")
         batch.to_csv(batch_path, index=False)

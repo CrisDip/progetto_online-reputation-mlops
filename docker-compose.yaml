@@ -1,6 +1,7 @@
 services:
   api:
-    build: . # Al momento usiamo il dockerfile in locale
+    # build: . Al momento usiamo il dockerfile in locale
+    image: ghcr.io/crisdip/progetto_online-reputation-mlops:latest
     container_name: sentiment-api
     ports:
       - 8000:8000
