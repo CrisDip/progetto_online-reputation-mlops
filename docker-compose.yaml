@@ -1,6 +1,7 @@
 services:
   api:
-    build: . # Al momento usiamo il dockerfile in locale
+    # build: . Al momento usiamo il dockerfile in locale
+    image: ghcr.io/crisdip/progetto_online-reputation-mlops:latest
     container_name: sentiment-api
     ports:
       - 8000:8000
@@ -33,6 +34,24 @@ services:
     depends_on:
       - prometheus
 
+  airflow:
+    build: ./airflow
+    container_name: airflow
+    profiles: ["airflow"] # Parte solo con docker compose --profile airflow up -d
+    command: standalone # Avvia interfaccia e altri componenti in un solo container
+    ports:
+      - "8080:8080"
+    environment:
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False # Non carica i dag di esempio
+      - API_URL=http://api:8000 # URL del servizio API per i task di Airflow
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - airflow_data:/opt/airflow
+      - ./data:/opt/airflow/data:ro
+    depends_on:
+      - api
+
 volumes:
   prometheus_data:
   grafana_data:
+  airflow_data:
